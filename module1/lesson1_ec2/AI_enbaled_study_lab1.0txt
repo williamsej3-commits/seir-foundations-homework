@@ -1,0 +1,332 @@
+DATABASES
+1) Database types
+
+The AWS article covered relational, key-value, document and graph databases. Here's the fuller list you'll run into:
+
+Relational (SQL): Data lives in tables with a fixed schema and links between tables. Examples: PostgreSQL, MySQL, SQL Server, Oracle. Best for transactions, orders, finance and inventory.
+Key-value: A single key looks up a value, which makes it extremely fast. Examples: Redis, DynamoDB. Best for sessions, caching and shopping carts.
+Document: Stores flexible JSON-like records. Examples: MongoDB, DocumentDB, Firestore. Best for product catalogs, user profiles and content.
+Wide-column: Rows can each have different columns and are spread across many machines. Examples: Cassandra, ScyllaDB, Bigtable. Best for very high write volumes, like IoT and telemetry.
+Graph: Stores items as nodes and the connections between them as edges. Examples: Neo4j, Neptune. Best for social networks, fraud rings and recommendations.
+Time-series: Built for timestamped measurements. Examples: InfluxDB, TimescaleDB. Best for sensor data and metrics.
+Search: Full-text indexing. Examples: Elasticsearch, OpenSearch. Best for search boxes and log analysis.
+Vector: Stores numerical representations of meaning (embeddings) and finds similar items. Examples: pgvector, Pinecone. Best for AI search and the retrieval step in AI apps (RAG).
+Analytical / data warehouse: Column-oriented storage built for scanning and summarizing large volumes of data, not for many small transactions. Examples: Snowflake, BigQuery, Redshift. Best for reporting and BI.
+2) How to choose one
+
+Work through these questions in order:
+
+How is the data shaped? If it's structured and full of relationships (customers → orders → line items), go relational. If records vary or nest deeply, go document. If the relationships themselves are what you're analyzing, go graph.
+How much can you tolerate being wrong, even briefly? Money, inventory and anything that needs an audit trail need ACID transactions, which points to relational. A "like" count that's off for a second is fine with eventual consistency.
+How will you query it? Ad hoc questions you can't predict favor SQL. Known access patterns at huge scale, like "get a user's cart by user ID," favor key-value.
+How big and how fast? Most applications never outgrow a well-run relational database. Pick NoSQL for scale only when you have real evidence you'll need it, like millions of writes per second or a global footprint.
+What can your team operate? Skills you already have and the tooling around them often count for more than small technical differences.
+
+A practical default: start with PostgreSQL. Add a specialized store only when a specific workload calls for it. That's the video's hybrid point: Redis or DynamoDB for sessions, Postgres for orders.
+
+3) SQL vs NoSQL in the cloud
+
+The cloud changes this less than people expect. Mostly it changes who does the operational work.
+
+Managed relational: AWS RDS and Aurora, Azure SQL, Google Cloud SQL and AlloyDB. The provider handles backups, patching, failover and read replicas. You still choose instance sizes, and scaling writes is still mostly vertical. Aurora and similar services narrow that gap.
+Managed NoSQL: DynamoDB, Cosmos DB, Firestore. These are often serverless, so you pay per request, scaling is nearly automatic, and there's no server to manage. The catch is that you have to design around your access patterns upfront, and they're harder to move to another provider.
+Distributed SQL: Google Spanner, CockroachDB, YugabyteDB, Aurora DSQL. These offer SQL and ACID transactions while scaling out horizontally. They blur the old line from the video, where SQL scales up and NoSQL scales out.
+Cost behavior differs: Relational instances cost money around the clock, even when idle. Serverless NoSQL is cheap at low traffic but can become expensive if your query patterns don't match how the data is laid out.
+4) The de facto standard databases
+Overall: PostgreSQL. In Stack Overflow's 2025 developer survey, 55.6% of all respondents and 58.2% of professional developers reported using it, up from 48.7% in 2024. It also ranked as the most admired database for four straight years (2022–2025) and the most used for three (2023–2025). 
+pulse
+enterprisedb
+Runner-up: MySQL is still huge, especially in web hosting and WordPress. It led the survey until Postgres passed it.
+Embedded: SQLite runs inside phones, browsers and apps, which likely makes it the most widely deployed database of all.
+Enterprise: Oracle and SQL Server, especially in banking, government and Microsoft-centric companies.
+NoSQL: MongoDB for documents, Redis for caching and key-value, DynamoDB on AWS.
+5) PostgreSQL strengths and weaknesses
+
+Strengths
+
+Reliability: Full ACID transactions and strong data integrity, refined over more than 30 years of development.
+Covers both camps: The JSONB type lets it store and index JSON documents, so it can often stand in for a document database. This matters for the "SQL vs NoSQL" question because one Postgres can often serve both.
+Extensions: PostGIS for maps and location data, pgvector for AI, TimescaleDB for time-series, plus full-text search. These features are often why teams skip adding a second database.
+Advanced SQL: Window functions, CTEs, materialized views and a smart query planner.
+Open source with a liberal license: No single vendor controls it, and every major cloud offers a managed version (RDS, Aurora, Cloud SQL, AlloyDB, Azure, Supabase, Neon).
+
+Weaknesses
+
+Scaling writes: Out of the box, one primary server handles all writes. Scaling out means sharding through something like Citus, or moving to a distributed SQL product.
+Upkeep: Its versioning system (MVCC) leaves dead row versions behind, so VACUUM has to run regularly and needs tuning. Neglect it and tables bloat while performance drops.
+Connections are expensive: Each connection is a separate process, so busy apps need a connection pooler like PgBouncer.
+Not built for analytics at scale: Big reporting workloads belong in a column-oriented warehouse.
+
+COBOL
+1) Who introduced it?
+
+COBOL was a committee effort, not one inventor. In 1959 the U.S. Department of Defense sponsored the work after Mary K. Hawes called a meeting at the University of Pennsylvania. A follow-up Pentagon meeting in May 1959 created the Committee on Data Systems Languages (CODASYL), which was made up of government and industry members. 
+en.wikipedia.org
+
+Grace Hopper is often called its "mother," but that oversimplifies her role. Her FLOW-MATIC language was the main influence. Jean Sammet, one of COBOL's lead designers, rejected that label for Hopper. The article describes Hopper's indirect influence as significant, but she didn't design the language herself. 
+en.wikipedia.org
+
+2) How many systems use it today?
+
+Nobody counts "systems." The industry measures lines of code instead. The most cited figure comes from a 2022 survey by Micro Focus, a COBOL tools vendor, which estimated 775–850 billion lines in daily use, well above the 220 billion figure Reuters often cited five years earlier. That number was calculated by scaling survey answers using estimates of how many organizations use COBOL and how many mainframes exist, so treat it as a rough estimate. A vendor also has a stake in a big number. 
+itwire
+itwire
+
+Other indicators:
+
+About four in ten banking systems still run on COBOL, a share that has held steady for years. 
+backbase
+In that same survey, 48% of respondents expected their amount of COBOL to grow over the next year. 
+itjungle
+3) Value of those systems?
+
+The standard figure is about $3 trillion in commerce per day. Even sources that repeat it note it traces back to a 2017 Reuters report and isn't an audited live count. The commonly cited usage shares are 95% of ATM transactions and 80% of in-person card transactions. 
+siliconcanals
+
+There's also the cost of keeping these systems running. One estimate says U.S. banks spent $36.7 billion maintaining legacy systems in 2022, with the figure expected to pass $57 billion by 2028. 
+linkedin
+
+4) Average engineer age?
+
+The common answer is mid-50s, though the data is older than ideal. Micro Focus said the average COBOL programmer is close to 55. Reuters figures show only 11.5% of COBOL-familiar developers under 35 and 18.8% aged 55 or older. 
+cio
+techradar
+
+The more useful point is that the shortage is about business knowledge, not syntax. One industry COO said the market treats it as a skills shortage when it's really a knowledge problem. The syntax can be learned quickly, but decades of undocumented business rules are retiring along with the people who know them. 
+techradar
+
+5) Effort to replace it?
+
+Replacing COBOL takes years, costs a great deal, and carries real risk of failure.
+
+Commonwealth Bank of Australia (success): It replaced its core banking platform starting in 2012. The job took five years and cost more than A$1 billion (about US$750 million). It succeeded because the bank proved each piece before moving on to the next. 
+medium
+backbase
+TSB, UK (failure): In 2018 it moved five million customer accounts to a new platform in one weekend cutover instead of in phases. The migration failed and customers were locked out. TSB also lost £49.1 million to fraud while its systems were down. 
+backbase
+medium
+Repeated attempts: At one government department, at least four attempts to modernize its payment systems had failed, including a long effort to rewrite the COBOL in Java. 
+infoworld
+
+Because of this, most organizations modernize in place instead of starting over. In the Micro Focus survey, 64% preferred modernizing existing COBOL over "rip and replace." The options usually range from lightest to heaviest: 
+itjungle
+
+Rehost: Move the COBOL as-is from the mainframe to cloud servers.
+Wrap: Put APIs around the COBOL so new apps can call it.
+Refactor piece by piece: Gradually replace functions in Java, a pattern known as the "strangler fig."
+Full replacement: Swap the whole system out at once, which is the riskiest option.
+
+SWIFT
+1) Who introduced it?
+
+A group of European and North American banks founded SWIFT, not a government. Brussels was its founding city, on 3 May 1973. Key figures included bankers Jan Kraa (AMRO Bank) and François Dentz (Banque de l'Union Parisienne), along with Carl Reuterskiöld and Bessel Kok, its first two chairmen and chief executives. It launched with 239 banks in 15 countries. The goal was to replace Telex, which was slow and error-prone, and to avoid letting one American bank become the hub for global money flows. 
+Wikipedia
+
+It is still a member-owned cooperative. A 25-member board elected by shareholder banks runs it, and as of May 2024 JPMorgan Chase held the chair.
+
+2) How it's used
+
+Here's a typical payment, using the video's Chase-to-MUFG example:
+
+Addressing: Every bank has a BIC, the "SWIFT code" you enter when sending money abroad. It works like a postal address.
+Instruction: The sending bank writes a standard message (amount, currency, beneficiary, who pays the fees) and sends it over SWIFT's secure network.
+Routing: If the two banks have no direct relationship, the message passes through one or more correspondent banks.
+Settlement: The money actually moves on the banks' own books, through nostro and vostro accounts or a central-bank system like Fedwire. SWIFT never holds the money.
+Tracking: SWIFT's gpi service tracks a payment end to end, much like a parcel tracking number.
+
+Payments are only part of it. Banks also use SWIFT for securities trades, foreign exchange confirmations, trade finance like letters of credit, and treasury messages. The volume keeps growing: in 2025 traffic grew by double digits, and one day set a record of more than 68 million messages. 
+paymentexpert
+
+3) Competitors
+
+They fall into a few groups, and most only partly overlap with SWIFT:
+
+National alternatives, driven by sanctions or politics:
+China's CIPS is the most serious. From January through October 2026 it handled 7.7 million transactions worth 182.8 trillion renminbi (about $27 trillion), already more than all of 2025. It's still much smaller in reach: SWIFT connects more than 11,500 institutions, compared with 1,791 for CIPS as of the end of Q1 2026. 
+atlanticcouncil
+chinadaily
+Russia's SPFS became important after some Russian banks were cut off in 2022.
+Fintech and local-rail providers: Wise and Airwallex skip correspondent chains by keeping money in local accounts in each country and paying out over domestic systems. Ripple uses the XRP token to bridge currencies, so banks don't have to keep money parked in nostro accounts. Even so, Ripple's cumulative volume passed $100 billion as of March 2026, which is tiny next to SWIFT's daily flow. 
+transak
+Linked instant-payment systems: India's UPI and Brazil's Pix are connecting with other countries' systems. As of 2026, UPI works in 11 foreign countries for merchant payments and cross-border remittances. 
+drishtiias
+Blockchain and digital currency: mBridge, a shared platform linking central-bank digital currencies, plus stablecoins.
+
+SWIFT's response: It's building its own blockchain ledger instead of waiting to be displaced. It announced the ledger in September 2025 together with Consensys, an Ethereum software company. Seventeen early-adopter institutions were preparing to pilot live transactions with tokenized deposits as of July 2026. 
+swift
+
+4) Effort to replace it
+
+Fully replacing SWIFT is very unlikely in the near term. Bypassing it for specific routes and currencies is already happening.
+
+Why replacing it is hard:
+
+Network effects: SWIFT is valuable because nearly every bank is on it. A new network is worth little until your counterparties join, and they won't join until others do.
+Standards lock-in: Banks have built decades of internal systems around SWIFT formats, much of it on COBOL cores. The move to the ISO 20022 standard alone took the industry years, even though the standard was published in the mid-2000s.
+Trust, neutrality and oversight: A replacement has to earn trust that SWIFT built over 50 years. That includes a neutral, member-owned governance model and oversight from the G10 central banks.
+Even rivals still depend on it: CIPS's indirect participants are mostly smaller overseas banks, and many of them aren't directly connected to CIPS, so working with them still goes through SWIFT.
+
+Why parts of it are being chipped away:
+
+Sanctions risk gives countries a political reason to build backups, even if those backups are less efficient.
+Messaging and settlement are separate layers. As one analysis notes, stablecoins compete on settlement, which is why they coexist with SWIFT rather than simply replacing it. The likely future is SWIFT as the messaging and compliance layer, with faster settlement options underneath. 
+transak
+Narrow routes are easier to win: a single currency like the renminbi, a single region, or small consumer remittances, which fintechs already handle more cheaply.
+
+APIs
+1) Who introduced it?
+HTTP: Tim Berners-Lee created it at CERN around 1989–1991, alongside HTML and the first web browser. MDN describes it as designed in the early 1990s.
+REST: Roy Fielding introduced it in his 2000 PhD dissertation. He was also one of the main authors of the HTTP/1.1 specification. REST was his description of why the web's design scaled so well, written as principles other systems could follow. That's why REST is an architectural style and not a formal standard.
+2) How many systems use it?
+
+No one can count APIs directly, but two measures show REST is the default:
+
+Share of organizations: REST is the most widely used API style, and a June 2025 Enterprise Strategy Group study found that 92% of organizations use it. 
+nordicapis
+Share of traffic: Cloudflare reports that more than half of the dynamic traffic it sees is API-related, and the share keeps growing. Most of that is REST-style JSON over HTTP.
+3) How it's used
+Web and mobile apps: Your banking app calls something like GET /accounts to fetch your data. The app on your phone is just the display layer.
+Cloud platforms: Every action in AWS, Azure or Google Cloud is an API call underneath. Clicking "launch server" in the console, running a command-line tool and running Terraform all send HTTP requests to the provider's API. This matters for cloud work because automation is just scripted API calls.
+Integrations between companies: Stripe for payments, Twilio for text messages, Salesforce syncing with your ERP.
+Microservices: Large systems split into small services that talk to each other over internal APIs.
+Webhooks: The reverse direction, where a system calls your API when something happens, like "payment received."
+Wrapping legacy systems: A REST layer in front of a COBOL core, as discussed earlier.
+4) Competitors
+
+In the same study, 70% of developers use GraphQL, 38% SOAP, 44% RPC and gRPC, and 41% WebSockets. Most teams use REST plus one or two of these. 
+nordicapis
+
+GraphQL (Meta): The client asks for exactly the fields it wants in one request. It's popular for complex front ends.
+gRPC (Google): Fast, compact binary messages. Common for internal communication between microservices.
+SOAP: The older XML-based standard. It's still common in banking, insurance and government.
+WebSockets and server-sent events: Live two-way or push connections for chat, live dashboards and trading feeds.
+Event streaming (Kafka, message queues): Systems publish events instead of calling each other directly.
+MCP (Model Context Protocol): The newest option, designed for AI agents. It's covered in the next question.
+5) Importance to AI adoption
+
+APIs are how AI gets into real business systems.
+
+Accessing the models: Most companies use models like ChatGPT or Claude by sending requests to the provider's API over HTTP and getting JSON back.
+AI taking action: A model on its own can only produce text. To check inventory, book a meeting or update a ticket, an AI agent has to call APIs.
+MCP standardizes how agents call tools. Anthropic released it in November 2024, and it has since moved to the Linux Foundation. It runs on top of HTTP and JSON, so it builds on REST-style plumbing rather than replacing it.
+
+6) Difficulty securing it
+
+APIs are hard to secure. The main cause isn't clever hacking but missing basic checks.
+
+The top risk is broken authorization (BOLA). BOLA, short for Broken Object Level Authorization, has been #1 in every edition of the OWASP API Security Top 10, the industry's standard list of API risks. In plain terms, the API checks that you're logged in but not that the record you asked for belongs to you. If GET /api/accounts/1001 returns your account, changing it to 1002 returns someone else's.
+Most breaches come from simple gaps. One 2026 analysis concluded that most API breaches come from missing or incorrect authorization checks on legitimate endpoints, not sophisticated exploits. 
+42crunch
+The "trusted client" assumption. Developers often enforce rules in the app or web page and forget that attackers can skip the app and call the API directly.
+Why it's hard:
+Organizations have hundreds or thousands of APIs, including forgotten "shadow" APIs that nobody manages.
+Each endpoint needs its own permission logic, so there's no single switch to secure them all.
+Attacks often look like normal traffic.
+AI agents add risk. Wallarm's 2026 report notes that when APIs act on behalf of agents, failures don't just expose data, they hand over authority. 
+wallarm
+7) GET vs POST
+	GET	POST
+Purpose	Read or retrieve data	Create or submit data
+Where data goes	In the URL: /flavors?inStock=true	In the request body
+Changes anything on the server?	No (it's "safe")	Yes
+Repeat it and…	You get the same result (it's "idempotent")	It may create duplicates. That's why sites warn "don't refresh after paying."
+Cacheable?	Yes	Generally no
+Bookmarkable or shareable?	Yes	No
+Sensitive data?	Avoid. URLs end up in logs and browser history	Better, though HTTPS still matters
+
+8) JSON
+
+JSON (JavaScript Object Notation) is the standard text format for sending data between systems, and it's what most REST APIs return. Douglas Crockford popularized it in the early 2000s as a lighter alternative to XML.
+
+Building blocks: objects { } of key-value pairs, arrays [ ], and the value types string, number, true/false and null.
+Why it won: People can read it, it's compact, and every programming language can parse it.
+Where else it shows up: It's the document format in MongoDB, the JSONB type in PostgreSQL, the basis of SWIFT-style API payloads, and the format of MCP messages for AI agents.
+Limits: No comments, no date type (dates are sent as strings), and no built-in schema. That last limit leads directly to the next question.
+9) Why APIs must validate incoming data
+
+Every request comes from outside your control, from a buggy app, a misconfigured partner or an attacker. Validation means checking each request before acting on it. It protects you in several ways:
+
+Security: Unchecked input enables injection attacks, where text like '; DROP TABLE flavors;-- is executed as a command against your database. Injection is on the OWASP list, and Wallarm notes that APIs still pass huge volumes of untrusted input directly into downstream systems.
+Data integrity: Your database should never store a price of –$5, a flavor name 10 MB long, or "banana" in a date field. Bad data spreads into reports, billing and downstream systems.
+Mass assignment: If an attacker adds "isAdmin": true or "price": 0 to a request body, the API must reject fields the caller isn't allowed to set.
+Availability: Oversized or malformed requests can crash servers or run up cloud costs. That's the OWASP risk "unrestricted resource consumption."
+Clear errors for clients: Good validation returns 400 Bad Request with a message like "price must be positive" instead of a confusing 500 error.
+Compliance: Banking, healthcare and payment systems must show they control what enters their systems.
+
+Best practices:
+
+Validate on the server, always. Checks in the app or web page are a convenience, not protection.
+Use an allowlist: define exactly what's permitted (type, length, range, format) and reject everything else.
+Use a schema, such as OpenAPI or JSON Schema, so validation is enforced automatically and consistently.
+
+INTERSECTION OF COBOL, SWIFT, APIs & DATABASES
+Here's why legacy modernization matters in each of those four industries, drawing on the GAO report and the earlier topics. The same pattern repeats everywhere: critical systems are decades old, the people who understand them are retiring, and AI can't be added until the data and logic are reachable through modern interfaces like APIs.
+
+Financial
+
+Why it's critical: Banks and card networks run on the oldest and largest legacy footprint of any industry. COBOL mainframes handle the core ledgers, card payments and ATMs, and SWIFT messages land in those same core systems.
+
+What's at stake:
+
+Availability is everything. A failed migration locks customers out of their money, as TSB showed. That's why banks modernize in phases, as Commonwealth Bank did.
+Regulators require it: audit trails, ACID transactions and anti-money-laundering screening on every payment.
+Customers expect real-time payments, 24/7. Overnight batch processing and Fedwire cut-off times are being replaced by instant payment systems, and SWIFT is piloting its blockchain ledger.
+
+AI angle: Fraud scoring in real time inside each transaction (the IBM video's main example), better anti-money-laundering detection, and AI-assisted COBOL conversion. Each of these needs the core system exposed through clean APIs first.
+
+Medical
+
+Why it's critical: Patient safety depends on systems that are often old and poorly connected. Two GAO-listed systems are healthcare-related, and HHS's clinical and patient-administration system is 55 years old.
+
+The defining example, the VA: Its legacy health record system, VistA, was conceived in the 1970s and deployed in the 1980s. It runs on MUMPS, a database language from the 1960s that few programmers know. Its replacement shows how hard this is: after three failed attempts over two decades, VA began a fourth effort in 2017. It plans to finish deployment by 2031, and meanwhile it supports two health record systems at once until the new one is complete.
+
+What's at stake:
+
+Patient safety: A bad cutover can mean wrong medications or missing records. VA's first deployments ran into exactly this.
+Interoperability: Hospitals, labs, pharmacies and insurers need to share records. Modern health data standards like FHIR are REST APIs exchanging JSON, the same topics from the REST video.
+Privacy and security: Health data is a prime ransomware target, and HIPAA requires protecting it. The API security issues covered earlier apply directly.
+
+AI angle: Clinical documentation, diagnostic support and predicting hospital readmissions all need clean, connected patient data, which legacy systems make hard to reach.
+
+Academic
+
+Why it's critical: Universities rely less on COBOL, but they face the same issue with 20–30-year-old enterprise systems, such as Ellucian Banner and PeopleSoft, that handle admissions, registration, financial aid, payroll and research grants. One example: Virginia Tech is modernizing its 30-year-old Student Information System as the first phase of a full enterprise system transformation. 
+educause
+
+What's at stake:
+
+Decades of customization: Like buried COBOL business rules, campus-specific changes make upgrades painful. George Washington University is converting its customizations into solutions that are safe to run in the vendor's cloud version. 
+gwu
+Federal compliance: Financial aid processing must follow strict federal rules, and errors can cost the school its eligibility.
+Tight budgets and small IT teams, compared with banks.
+
+AI angle: Analysts note that the student information system will determine campus AI readiness, because advising, enrollment forecasting and financial aid optimization all depend on trusted student and administrative data.
+
+Government
+
+Why it's critical: Governments run the systems people depend on most, such as taxes, benefits, defense, air traffic and dams, and they're the furthest behind.
+
+From the GAO report:
+
+About 80% of more than $100 billion in annual IT spending goes to keeping existing systems running.
+The 11 most critical systems are up to 60 years old, eight use COBOL or assembly language, and seven have security vulnerabilities that only modernization will fix.
+Only 3 of the 10 systems flagged in 2019 are finished, and the rest aren't due until 2026–2035.
+
+What's at stake:
+
+Real-world impact on citizens: State unemployment systems failed under the COVID claims surge, and IRS systems strained to send out stimulus payments.
+National security: DOD's 60-year-old contracts system has no modernization plan, and eight of the 11 systems can't adopt zero-trust security.
+Funding cycles and oversight: Annual budgets don't suit multi-year programs. Several agencies said they were "awaiting funding."
+
+AI angle: Tax fraud detection, processing benefit claims and citizen service chatbots are all limited by data locked in legacy systems.
+
+Across all four industries
+	Financial	Medical	Academic	Government
+Typical legacy tech	COBOL mainframes, SWIFT messages	MUMPS, old health record systems	20–30-year-old campus systems (Banner, PeopleSoft)	COBOL, assembly, unsupported hardware
+Biggest risk if it fails	Money stops moving	Patient harm	Students and financial aid disrupted	Citizens lose services, security exposure
+Main regulators	Bank regulators, anti-money-laundering rules	HIPAA, ONC	Federal financial aid rules, FERPA	OMB, GAO, Congress
+Usual approach	Phased, API-wrapped	Commercial replacement, site by site	Move to the vendor's cloud version	Incremental, funding-dependent
+
+The common lesson: these projects mostly fail on planning, phasing, data migration, stakeholder buy-in and running old and new systems in parallel, not on the technology itself. That's why GAO's three required plan elements are milestones, scope of work and a plan for retiring the old system. Your background in managing large, regulated, multi-year projects with phased cutovers transfers directly to this work, especially in energy-adjacent government and utility systems like Interior's dam and power-plant system on the GAO list.
+Treat AI-agent input as untrusted too. An agent can be manipulated through prompt injection into sending harmful requests.
+Major-version upgrades: These require planning, either a dump and restore, pg_upgrade, or logical replication.
